@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import boy from "../../public/boy.png";
 import { motion } from "framer-motion";
 import { useEffect, useRef } from "react";
-import boy from "../../public/boy.png";
 
 function AshParticles() {
   const canvasRef = useRef(null);
@@ -18,7 +18,6 @@ function AshParticles() {
       canvas.width = canvas.offsetWidth;
       canvas.height = canvas.offsetHeight;
     };
-
     setSize();
     const ro = new ResizeObserver(setSize);
     ro.observe(canvas);
@@ -29,12 +28,9 @@ function AshParticles() {
       const size = Math.random() * 2.5 + 0.5;
       const roll = Math.random();
       const color =
-        roll > 0.65
-          ? `rgba(196,181,253,`
-          : roll > 0.35
-            ? `rgba(167,139,250,`
-            : `rgba(255,255,255,`;
-
+        roll > 0.65 ? `rgba(196,181,253,` :
+        roll > 0.35 ? `rgba(167,139,250,` :
+        `rgba(255,255,255,`;
       return {
         x: Math.random() * W,
         y: random ? Math.random() * H : H + 10,
@@ -55,63 +51,47 @@ function AshParticles() {
       const W = canvas.width;
       const H = canvas.height;
       ctx.clearRect(0, 0, W, H);
-
       particles.forEach((p, i) => {
         p.phase += p.phaseSpeed;
         const flicker = Math.sin(p.phase) * 0.28;
         const alpha = Math.max(0, Math.min(1, p.opacity + flicker));
-
         const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 3);
         grd.addColorStop(0, `${p.color}${alpha})`);
         grd.addColorStop(0.4, `${p.color}${alpha * 0.45})`);
         grd.addColorStop(1, `${p.color}0)`);
-
         ctx.beginPath();
         ctx.fillStyle = grd;
         ctx.arc(p.x, p.y, p.size * 3, 0, Math.PI * 2);
         ctx.fill();
-
         p.x += p.speedX + Math.sin(p.phase * 0.5) * 0.38;
         p.y += p.speedY;
-
         if (p.y < H * 0.2) p.opacity -= 0.005;
-
-        if (p.y < -15 || p.opacity <= 0 || p.x < -15 || p.x > W + 15) {
+        if (p.y < -15 || p.opacity <= 0 || p.x < -15 || p.x > W + 15)
           particles[i] = spawnParticle(false);
-        }
       });
-
       animId = requestAnimationFrame(draw);
     }
-
     draw();
-
-    return () => {
-      cancelAnimationFrame(animId);
-      ro.disconnect();
-    };
+    return () => { cancelAnimationFrame(animId); ro.disconnect(); };
   }, []);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-none z-10"
-    />
-  );
+  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-10" />;
 }
+
+const headingSize = "block text-[2.2rem] sm:text-[3rem] md:text-[3.5rem] lg:text-[3rem] xl:text-[3.8rem] 2xl:text-[4.5rem]";
 
 const Banner = () => {
   return (
     <section className="relative min-h-screen overflow-hidden bg-[#050816]">
-      {/* Dark base */}
+      {/* Full-width background */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_70%_at_60%_50%,#1e0b3a_0%,#050816_65%)] pointer-events-none" />
       <div className="absolute inset-0 bg-[url('/effects.png')] bg-center bg-cover bg-no-repeat opacity-35 pointer-events-none" />
 
-      {/* ── MOBILE layout: stacked, image on bottom ── */}
-      {/* ── DESKTOP layout: side by side ── */}
-      <div className="relative z-10 min-h-screen flex flex-col lg:flex-row">
-        {/* ── LEFT TEXT — takes 50% on desktop ── */}
-        <div className="flex-1 flex flex-col justify-center px-6 sm:px-10 lg:pl-16 xl:pl-24 pt-24 pb-4 lg:py-0 items-center lg:items-start text-center lg:text-left z-20">
+      {/* Content: same container as the Navbar */}
+      <div className="relative z-10 w-full max-w-[1920px] mx-auto px-4 sm:px-10 lg:px-16 xl:px-24 min-h-screen flex flex-col lg:flex-row">
+
+        {/* Left text */}
+        <div className="flex flex-col justify-center pt-24 pb-4 lg:pt-20 lg:pb-0 lg:basis-[42%] lg:shrink-0 items-center lg:items-start text-center lg:text-left z-30">
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -127,17 +107,13 @@ const Banner = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="font-extrabold text-white leading-[0.9] tracking-tight"
           >
-            <span className="block text-[2.2rem] sm:text-[3rem] md:text-[3.5rem] lg:text-[3rem] xl:text-[3.8rem] 2xl:text-[4.5rem]">
-              BUILT TODAY.
-            </span>
-            <span className="block text-[2.2rem] sm:text-[3rem] md:text-[3.5rem] lg:text-[3rem] xl:text-[3.8rem] 2xl:text-[4.5rem]">
-              UNSTOPPABLE
-            </span>
+            <span className={headingSize}>BUILT TODAY.</span>
+            <span className={headingSize}>UNSTOPPABLE</span>
             <motion.span
               initial={{ opacity: 0, x: -12 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.25 }}
-              className="block text-[2.2rem] sm:text-[3rem] md:text-[3.5rem] lg:text-[3rem] xl:text-[3.8rem] 2xl:text-[4.5rem] bg-gradient-to-r from-violet-400 via-purple-300 to-violet-200 bg-clip-text text-transparent"
+              className={`${headingSize} bg-gradient-to-r from-violet-400 via-purple-300 to-violet-200 bg-clip-text text-transparent`}
             >
               TOMORROW.
             </motion.span>
@@ -188,56 +164,37 @@ const Banner = () => {
                 <h3 className="text-lg sm:text-xl md:text-2xl lg:text-xl xl:text-2xl font-black bg-gradient-to-r from-violet-400 to-purple-300 bg-clip-text text-transparent">
                   {value}
                 </h3>
-                <p className="text-[9px] sm:text-[10px] text-white/35 mt-0.5 font-medium">
-                  {label}
-                </p>
+                <p className="text-[9px] sm:text-[10px] text-white/35 mt-0.5 font-medium">{label}</p>
               </div>
             ))}
           </motion.div>
         </div>
 
-        {/* ── RIGHT IMAGE — takes 50% on desktop, full width on mobile ── */}
+        {/* Right image */}
         <motion.div
           initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 0.15 }}
-          className="relative flex-1 flex items-end justify-center w-full h-[55vw] sm:h-[420px] md:h-[500px] lg:h-screen"
+          className="relative flex items-end justify-center lg:justify-end xl:justify-center lg:-mr-16 xl:mr-0 w-full min-w-0 min-h-[55vw] sm:min-h-[420px] md:min-h-[500px] lg:flex-1 lg:h-screen"
         >
-          {/* Wide outer halo */}
           <div
             className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[90%] pointer-events-none z-0 blur-3xl"
             style={{
-              background:
-                "radial-gradient(ellipse 70% 85% at 50% 95%, #7c3aed 0%, #5b21b6 28%, #3b0764 58%, transparent 78%)",
+              background: 'radial-gradient(ellipse 70% 85% at 50% 95%, #7c3aed 0%, #5b21b6 28%, #3b0764 58%, transparent 78%)',
               opacity: 0.7,
             }}
           />
-
-          {/* Bright core at feet */}
           <div
             className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[70%] h-[45%] pointer-events-none z-0 blur-2xl"
             style={{
-              background:
-                "radial-gradient(ellipse 70% 55% at 50% 100%, #8b5cf6 0%, #6d28d9 42%, transparent 75%)",
+              background: 'radial-gradient(ellipse 70% 55% at 50% 100%, #8b5cf6 0%, #6d28d9 42%, transparent 75%)',
               opacity: 0.85,
             }}
           />
-
-          {/* Ash oval — fills the right half */}
           <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[85%] h-[92%] rounded-t-full overflow-hidden pointer-events-none z-10">
             <AshParticles />
           </div>
-
-          {/* Ground line */}
           <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[55%] h-[2px] bg-gradient-to-r from-transparent via-violet-400/90 to-transparent z-20 pointer-events-none blur-[1px]" />
-
-          {/*
-            Boy image:
-            On mobile it fills ~80% of the column width.
-            On desktop it fills most of the right half —
-            using h-[90%] + w-auto so it scales with the column height,
-            always touching the ground.
-          */}
           <Image
             src={boy}
             alt="Fitness Hero"
